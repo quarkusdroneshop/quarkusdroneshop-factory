@@ -1,0 +1,14 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: quarkusdroneshop-factory
+  description: "模擬工場。製造指示を受けて、工程の進捗、設備の状態、倉庫の在庫を発行します"
+  annotations:
+    github.com/project-slug: quarkusdroneshop/quarkusdroneshop-factory
+    backstage.io/kubernetes-id: quarkusdroneshop-factory
+    backstage.io/kubernetes-label-selector: app.kubernetes.io/instance=quarkusdroneshop-factory
+    backstage.io/techdocs-ref: dir:.
+spec:
+  type: microservice
+  lifecycle: experimental
+  owner: user:default/nmushino

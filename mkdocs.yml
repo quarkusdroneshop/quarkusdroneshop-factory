@@ -1,0 +1,5 @@
+site_name: quarkusdroneshop-factory
+nav:
+  - 概要: index.md
+plugins:
+  - techdocs-core

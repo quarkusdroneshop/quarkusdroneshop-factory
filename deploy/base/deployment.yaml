@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: factory
+  labels:
+    app: factory
+    app.kubernetes.io/name: factory
+    app.kubernetes.io/instance: quarkusdroneshop-factory
+    app.kubernetes.io/part-of: quarkusdroneshop
+spec:
+  # 組み込み DB を使うので、レプリカは 1。更新は古い Pod を止めてから
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: factory
+  template:
+    metadata:
+      labels:
+        app: factory
+        app.kubernetes.io/name: factory
+        app.kubernetes.io/instance: quarkusdroneshop-factory
+        app.kubernetes.io/part-of: quarkusdroneshop
+    spec:
+      containers:
+        - name: factory
+          image: image-registry.openshift-image-registry.svc:5000/quarkusdroneshop-demo/factory:latest
+          ports:
+            - containerPort: 8080
+              protocol: TCP
+          env:
+            - name: FACTORY_DATA_DIR
+              value: /data
+            - name: KAFKA_BOOTSTRAP_URLS
+              valueFrom: { configMapKeyRef: { name: droneshop-config, key: KAFKA_BOOTSTRAP_URLS } }
+            - name: APICURIO_REGISTRY_URL
+              valueFrom: { configMapKeyRef: { name: droneshop-config, key: APICURIO_REGISTRY_URL } }
+            # 進行役の管理 API のトークン。Secret がなければ、/sim はすべて拒否する
+            - name: FACTORY_ADMIN_TOKEN
+              valueFrom: { secretKeyRef: { name: factory-admin, key: token, optional: true } }
+          volumeMounts:
+            - { name: data, mountPath: /data }
+          livenessProbe:
+            httpGet: { path: /q/health/live, port: 8080 }
+            initialDelaySeconds: 15
+            periodSeconds: 15
+          readinessProbe:
+            httpGet: { path: /q/health/ready, port: 8080 }
+            initialDelaySeconds: 10
+            periodSeconds: 10
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: factory-data
