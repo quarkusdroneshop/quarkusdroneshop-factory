@@ -97,6 +97,11 @@ public class SimulatedDriver implements EquipmentDriver {
                 // 色違いは、仕分けの検出値を変えて起こす
                 event.put("color", !job.virtualLine && takeFault("WRONG_COLOR", null) != null ? "B" : color);
             }
+            // 在庫の公開は出庫の完了時。受け側は同じ時点で引き当てを解くので、二重に数えない。
+            // 進捗より先に送り、数え方が一時的にずれても、少ない側にする
+            if ("HBW".equals(station) && job.slot != null) {
+                events.add(stockEvent(SimSlot.findById(job.slot), now));
+            }
             events.add(event);
             job.running = false;
             job.step++;
@@ -120,7 +125,7 @@ public class SimulatedDriver implements EquipmentDriver {
         events.add(progress(job, station, "START", now));
         if (!virtualLine) {
             setStation(station, "BUSY", null, now, events);
-            if (step == 0 && !retrieve((String) payload(job).get("slot_color"), now, events)) {
+            if (step == 0 && !retrieve(job)) {
                 events.add(progress(job, station, "FAIL", now));
                 job.done = true;
                 setStation(station, "ERROR", "OUT_OF_STOCK", now, events);
@@ -131,13 +136,14 @@ public class SimulatedDriver implements EquipmentDriver {
         job.endsAt = now.plusMillis(duration(job));
     }
 
-    private boolean retrieve(String color, Instant now, List<Map<String, Object>> events) {
+    private boolean retrieve(SimJob job) {
+        String color = (String) payload(job).get("slot_color");
         SimSlot slot = SimSlot.find("color = ?1 order by slot", color).firstResult();
         if (slot == null) {
             return false;
         }
         slot.color = null;
-        events.add(stockEvent(slot, now));
+        job.slot = slot.slot;
         return true;
     }
 

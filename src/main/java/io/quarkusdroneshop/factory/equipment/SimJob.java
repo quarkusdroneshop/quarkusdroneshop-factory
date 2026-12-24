@@ -24,4 +24,6 @@ public class SimJob extends PanacheEntityBase {
     @Column(name = "ends_at")
     public Instant endsAt;
     public boolean done;
+    /** 出庫元の棚。出庫が終わった時点で、空になったことを公開する */
+    public String slot;
 }

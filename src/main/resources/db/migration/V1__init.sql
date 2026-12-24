@@ -17,7 +17,8 @@ create table sim_job (
   step         int not null,
   running      boolean not null,
   ends_at      timestamp with time zone,
-  done         boolean not null
+  done         boolean not null,
+  slot         varchar(8)
 );
 create table sim_slot (
   slot  varchar(8) primary key,

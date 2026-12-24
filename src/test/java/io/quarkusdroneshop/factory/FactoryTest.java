@@ -135,7 +135,10 @@ public class FactoryTest {
         assertTrue(steps("WO-1").isEmpty());
         assertEquals(List.of("RETRIEVE_STARTED"), steps("WO-V"));
         assertEquals(true, progress("WO-V").get(0).get("simulated"));
-        // 模擬ラインは実機の棚を使わない
+        // 在庫は出庫が終わるまで公開しない。模擬ラインは実機の棚を使わない
+        assertTrue(sent("dataproduct-warehouse-stock").isEmpty());
+        engine.tick(now.plusSeconds(10));
+        relay.flush();
         assertEquals(1, sent("dataproduct-warehouse-stock").size());
     }
 
