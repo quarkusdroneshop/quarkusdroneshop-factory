@@ -3,7 +3,6 @@ package io.quarkusdroneshop.factory;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.runtime.StartupEvent;
 import io.quarkusdroneshop.factory.converter.Converter;
-import io.quarkusdroneshop.factory.converter.Rejection;
 import io.quarkusdroneshop.factory.equipment.SimulatedDriver;
 import io.quarkusdroneshop.factory.order.Job;
 import io.quarkusdroneshop.factory.publish.Publisher;
@@ -41,10 +40,10 @@ public class FactoryEngine {
         });
     }
 
-    /** 製造指示を受け付ける。同じ workOrderId は実行せず、同じ応答を返す。 */
+    /** ファサードから来た設備の形式の指示を受け付ける。同じ job は実行せず、同じ応答を返す。 */
     public synchronized void accept(Map<String, Object> order) {
         QuarkusTransaction.requiringNew().run(() -> {
-            String workOrderId = required(order, "workOrderId");
+            String workOrderId = required(order, "job");
             Job job = Job.findById(workOrderId);
             if (job == null) {
                 job = new Job();
@@ -52,26 +51,16 @@ public class FactoryEngine {
                 job.orderId = required(order, "orderId");
                 job.lineItemId = required(order, "lineItemId");
                 job.ruleVersion = converter.version();
-                try {
-                    driver.start(converter.toDevice(order));
-                    job.result = "ACCEPTED";
-                } catch (Rejection rejection) {
-                    job.result = "REJECTED";
-                    job.reason = rejection.reason;
-                    Map<String, Object> quarantine = new LinkedHashMap<>();
-                    quarantine.put("reason", rejection.reason);
-                    quarantine.put("detail", rejection.getMessage());
-                    quarantine.put("ruleVersion", job.ruleVersion);
-                    quarantine.put("workOrder", order);
-                    publisher.json("request-work-order-quarantine", workOrderId, quarantine);
-                }
+                driver.start(order);
+                job.result = "ACCEPTED";
                 job.persist();
             }
             Map<String, Object> reply = new LinkedHashMap<>();
-            reply.put("workOrderId", workOrderId);
+            reply.put("job", workOrderId);
+            reply.put("model", required(order, "model"));
             reply.put("result", job.result);
             reply.put("reason", job.reason);
-            publisher.avro("response-work-order", workOrderId,
+            publisher.avro("response-factory-job", workOrderId,
                     "response-wo|" + workOrderId + "|" + job.result, reply);
         });
     }

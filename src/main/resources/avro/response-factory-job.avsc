@@ -1,6 +1,6 @@
 {
   "type": "record",
-  "name": "WorkOrderReply",
+  "name": "FactoryJobReply",
   "namespace": "io.quarkusdroneshop.commands",
   "fields": [
     {
@@ -8,7 +8,11 @@
       "type": "string"
     },
     {
-      "name": "workOrderId",
+      "name": "job",
+      "type": "string"
+    },
+    {
+      "name": "model",
       "type": "string"
     },
     {

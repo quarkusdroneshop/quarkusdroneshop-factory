@@ -1,15 +1,6 @@
-# 共通形式 → 設備の形式。承認済み (approved: true) の版だけを読み込む。
-# 版を戻すときは、設定 factory.rules.version を前の版にする。
+# 設備の形式 → 共通形式 (進捗、状態、在庫の発行で使う)。指示の変換は qdca10 / qdca10pro (ファサード) が持つ。
 version: v1
 approved: true
-job:
-  job:        { from: workOrderId }
-  slot_color: { from: color, values: { WHITE: W, RED: R } }
-  try:        { from: attempt, min: 1, max: 10 }
-  mpo_ms:     { from: extraSeconds, factor: 1000, base: 8000, min: 8000, max: 600000 }
-  prio:       { from: deliveryOption, values: { NORMAL: 0, EXPRESS: 1 } }
-  virtual:    { from: simulated }
-# 設備の形式 → 共通形式
 process: { HBW: RETRIEVE, VGR: TRANSPORT, MPO: PROCESS, SLD: SORT }
 phase: { START: STARTED, END: COMPLETED, FAIL: FAILED }
 color: { W: WHITE, R: RED, B: BLUE }

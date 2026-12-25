@@ -30,7 +30,7 @@ patches:
           value: >-
             -Dquarkus.profile=prod
             -Dquarkus.scheduler.enabled=false
-            -Dmp.messaging.incoming.work-order.enabled=false
+            -Dmp.messaging.incoming.factory-job.enabled=false
       - op: replace
         path: /spec/template/spec/volumes/0
         value: { name: data, emptyDir: {} }

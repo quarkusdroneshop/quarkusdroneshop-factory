@@ -1,0 +1,47 @@
+{
+  "type": "record",
+  "name": "FactoryJob",
+  "namespace": "io.quarkusdroneshop.commands",
+  "fields": [
+    {
+      "name": "eventId",
+      "type": "string"
+    },
+    {
+      "name": "job",
+      "type": "string"
+    },
+    {
+      "name": "orderId",
+      "type": "string"
+    },
+    {
+      "name": "lineItemId",
+      "type": "string"
+    },
+    {
+      "name": "model",
+      "type": "string"
+    },
+    {
+      "name": "slot_color",
+      "type": "string"
+    },
+    {
+      "name": "try",
+      "type": "int"
+    },
+    {
+      "name": "mpo_ms",
+      "type": "long"
+    },
+    {
+      "name": "prio",
+      "type": "int"
+    },
+    {
+      "name": "virtual",
+      "type": "boolean"
+    }
+  ]
+}

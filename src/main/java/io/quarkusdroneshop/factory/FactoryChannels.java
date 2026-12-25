@@ -23,7 +23,7 @@ public class FactoryChannels {
     @Inject
     Relay relay;
 
-    @Incoming("work-order")
+    @Incoming("factory-job")
     @Blocking
     public void workOrder(GenericRecord record) {
         Map<String, Object> order = new LinkedHashMap<>();

@@ -28,10 +28,6 @@ public class Relay {
     ObjectMapper mapper;
 
     @Inject
-    @Channel("factory-json")
-    MutinyEmitter<String> json;
-
-    @Inject
     @Channel("factory-avro")
     MutinyEmitter<Object> avro;
 
@@ -57,11 +53,7 @@ public class Relay {
                 .withKey(message.msgKey)
                 .build();
         Duration timeout = Duration.ofSeconds(10);
-        if ("AVRO".equals(message.format)) {
-            Object record = AvroJson.convert(AvroJson.schema(message.topic), mapper.readTree(message.payload));
-            avro.sendMessage(Message.of(record).addMetadata(metadata)).await().atMost(timeout);
-        } else {
-            json.sendMessage(Message.of(message.payload).addMetadata(metadata)).await().atMost(timeout);
-        }
+        Object record = AvroJson.convert(AvroJson.schema(message.topic), mapper.readTree(message.payload));
+        avro.sendMessage(Message.of(record).addMetadata(metadata)).await().atMost(timeout);
     }
 }

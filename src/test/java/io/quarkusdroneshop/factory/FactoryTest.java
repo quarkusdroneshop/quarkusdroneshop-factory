@@ -37,8 +37,8 @@ public class FactoryTest {
         public Map<String, String> getConfigOverrides() {
             Map<String, String> config = new HashMap<>();
             config.put("factory.admin-token", "test-token");
-            config.putAll(TestingConnector.switchIncomingChannelsToTesting("work-order"));
-            config.putAll(TestingConnector.switchOutgoingChannelsToTesting("factory-json", "factory-avro"));
+            config.putAll(TestingConnector.switchIncomingChannelsToTesting("factory-job"));
+            config.putAll(TestingConnector.switchOutgoingChannelsToTesting("factory-avro"));
             return config;
         }
     }
@@ -62,7 +62,6 @@ public class FactoryTest {
         engine.reset();
         relay.flush();
         avro().clear();
-        json().clear();
     }
 
     @Test
@@ -95,23 +94,6 @@ public class FactoryTest {
     }
 
     @Test
-    void unconvertibleOrderIsQuarantinedAndRejected() {
-        engine.accept(order("WO-1", "GREEN", false));
-        Map<String, Object> tooLong = order("WO-2", "WHITE", false);
-        tooLong.put("extraSeconds", 9999);
-        engine.accept(tooLong);
-        Map<String, Object> missing = order("WO-3", "WHITE", false);
-        missing.remove("color");
-        engine.accept(missing);
-        run();
-
-        assertEquals(List.of("RANGE", "RANGE", "FORMAT"),
-                replies().stream().map(r -> r.get("reason").toString()).toList());
-        assertEquals(3, json().sent().size());
-        assertTrue(sent(PROGRESS).isEmpty());
-    }
-
-    @Test
     void emptyShelfFailsRetrieval() {
         for (int i = 1; i <= 4; i++) {
             engine.accept(order("WO-" + i, "RED", false));
@@ -126,7 +108,7 @@ public class FactoryTest {
     void expressGoesFirstAndVirtualLineRunsSeparately() {
         engine.accept(order("WO-1", "WHITE", false));
         Map<String, Object> express = order("WO-2", "WHITE", false);
-        express.put("deliveryOption", "EXPRESS");
+        express.put("prio", 1);
         engine.accept(express);
         engine.accept(order("WO-V", "WHITE", true));
         engine.tick(now);
@@ -167,11 +149,10 @@ public class FactoryTest {
     @Test
     void messagesStayInOutboxUntilSentAndArriveThroughTheChannel() throws IOException {
         GenericData.Record record = new GenericData.Record(new Schema.Parser().parse(
-                Thread.currentThread().getContextClassLoader().getResourceAsStream("avro/request-work-order.avsc")));
+                Thread.currentThread().getContextClassLoader().getResourceAsStream("avro/request-factory-job.avsc")));
         order("WO-1", "WHITE", false).forEach(record::put);
         record.put("eventId", "e1");
-        record.put("planVersion", 1L);
-        connector.source("work-order").deliver(record);
+        connector.source("factory-job").deliver(record);
         await().until(() -> !replies().isEmpty());
 
         engine.tick(now);
@@ -192,14 +173,15 @@ public class FactoryTest {
 
     private static Map<String, Object> order(String id, String color, boolean simulated) {
         Map<String, Object> order = new HashMap<>();
-        order.put("workOrderId", id);
+        order.put("job", id);
         order.put("orderId", "order-" + id);
         order.put("lineItemId", "line-" + id);
-        order.put("color", color);
-        order.put("attempt", 1);
-        order.put("deliveryOption", "NORMAL");
-        order.put("extraSeconds", 0);
-        order.put("simulated", simulated);
+        order.put("model", "QDC_A101");
+        order.put("slot_color", color.substring(0, 1));
+        order.put("try", 1);
+        order.put("mpo_ms", 8000L);
+        order.put("prio", 0);
+        order.put("virtual", simulated);
         return order;
     }
 
@@ -211,10 +193,6 @@ public class FactoryTest {
         return connector.sink("factory-avro");
     }
 
-    private TestOutgoing<Object> json() {
-        return connector.sink("factory-json");
-    }
-
     private List<GenericRecord> sent(String topic) {
         return avro().sent().stream()
                 .filter(m -> m.getMetadata(OutgoingKafkaRecordMetadata.class).orElseThrow().getTopic().equals(topic))
@@ -223,7 +201,7 @@ public class FactoryTest {
     }
 
     private List<GenericRecord> replies() {
-        return sent("response-work-order");
+        return sent("response-factory-job");
     }
 
     private List<GenericRecord> progress(String workOrderId) {

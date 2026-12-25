@@ -30,10 +30,6 @@ public class Publisher {
         add(topic, key, "AVRO", mapper.writeValueAsString(message));
     }
 
-    public void json(String topic, String key, Object value) {
-        add(topic, key, "JSON", mapper.writeValueAsString(value));
-    }
-
     private static void add(String topic, String key, String format, String payload) {
         Outbox outbox = new Outbox();
         outbox.id = UUID.randomUUID();

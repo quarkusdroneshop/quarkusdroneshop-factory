@@ -5,8 +5,8 @@
 
 | 向き | トピック |
 | --- | --- |
-| 受信 | `request-work-order` (読めないメッセージは `request-work-order.dlq`) |
-| 送信 | `response-work-order`、`request-work-order-quarantine`、`dataproduct-process-progress`、`dataproduct-equipment-status`、`dataproduct-warehouse-stock` |
+| 受信 | `request-factory-job` (設備の形式。読めないメッセージは `request-factory-job.dlq`) |
+| 送信 | `response-factory-job`、`dataproduct-process-progress`、`dataproduct-equipment-status`、`dataproduct-warehouse-stock` |
 
 - スキーマは `src/main/resources/avro/`。アプリは登録しません。先に Apicurio に登録してください。
 - 変換のルールは `src/main/resources/rules/`。`FACTORY_RULES_VERSION` で版を選びます。
