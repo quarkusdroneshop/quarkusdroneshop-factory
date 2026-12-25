@@ -23,6 +23,10 @@ spec:
         app.kubernetes.io/instance: quarkusdroneshop-factory
         app.kubernetes.io/part-of: quarkusdroneshop
     spec:
+      # イメージは USER 1001、namespace の default は anyuid なので、fsGroup が自動で付かない。
+      # 指定しないと /data (PVC) に書けず起動できない
+      securityContext:
+        fsGroup: 1001
       containers:
         - name: factory
           image: image-registry.openshift-image-registry.svc:5000/quarkusdroneshop-demo/factory:latest
