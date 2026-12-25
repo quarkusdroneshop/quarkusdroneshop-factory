@@ -1,0 +1,42 @@
+# テスト専用の factory-candidate。Pipeline が起動して DAST を行い、終わったら消す (ArgoCD の管理外)。
+# 本番の Kafka を読まず、定期の発行も止める。データは一時ボリュームに置く。
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../base
+  - route.yaml
+nameSuffix: -candidate
+labels:
+  - pairs:
+      app: factory-candidate
+    includeSelectors: true
+    includeTemplates: true
+patches:
+  - target: { kind: Deployment, name: factory }
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/name
+        value: factory-candidate
+      - op: replace
+        path: /metadata/labels/app.kubernetes.io~1instance
+        value: quarkusdroneshop-factory-candidate
+      - op: replace
+        path: /spec/template/metadata/labels/app.kubernetes.io~1instance
+        value: quarkusdroneshop-factory-candidate
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: JAVA_OPTS_APPEND
+          value: >-
+            -Dquarkus.profile=prod
+            -Dquarkus.scheduler.enabled=false
+            -Dmp.messaging.incoming.work-order.enabled=false
+      - op: replace
+        path: /spec/template/spec/volumes/0
+        value: { name: data, emptyDir: {} }
+  - patch: |-
+      $patch: delete
+      apiVersion: v1
+      kind: PersistentVolumeClaim
+      metadata:
+        name: factory-data
