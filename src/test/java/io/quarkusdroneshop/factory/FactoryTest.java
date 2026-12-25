@@ -167,7 +167,7 @@ public class FactoryTest {
     @Test
     void messagesStayInOutboxUntilSentAndArriveThroughTheChannel() throws IOException {
         GenericData.Record record = new GenericData.Record(new Schema.Parser().parse(
-                Thread.currentThread().getContextClassLoader().getResourceAsStream("avro/cmd-work-order.avsc")));
+                Thread.currentThread().getContextClassLoader().getResourceAsStream("avro/request-work-order.avsc")));
         order("WO-1", "WHITE", false).forEach(record::put);
         record.put("eventId", "e1");
         record.put("planVersion", 1L);
@@ -223,7 +223,7 @@ public class FactoryTest {
     }
 
     private List<GenericRecord> replies() {
-        return sent("cmd-work-order-reply");
+        return sent("response-work-order");
     }
 
     private List<GenericRecord> progress(String workOrderId) {

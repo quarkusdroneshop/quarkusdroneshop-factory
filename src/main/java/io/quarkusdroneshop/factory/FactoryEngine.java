@@ -63,7 +63,7 @@ public class FactoryEngine {
                     quarantine.put("detail", rejection.getMessage());
                     quarantine.put("ruleVersion", job.ruleVersion);
                     quarantine.put("workOrder", order);
-                    publisher.json("cmd-work-order-quarantine", workOrderId, quarantine);
+                    publisher.json("request-work-order-quarantine", workOrderId, quarantine);
                 }
                 job.persist();
             }
@@ -71,8 +71,8 @@ public class FactoryEngine {
             reply.put("workOrderId", workOrderId);
             reply.put("result", job.result);
             reply.put("reason", job.reason);
-            publisher.avro("cmd-work-order-reply", workOrderId,
-                    "cmd-wo-reply|" + workOrderId + "|" + job.result, reply);
+            publisher.avro("response-work-order", workOrderId,
+                    "response-wo|" + workOrderId + "|" + job.result, reply);
         });
     }
 

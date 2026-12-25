@@ -5,8 +5,8 @@
 
 | 向き | トピック |
 | --- | --- |
-| 受信 | `cmd-work-order` (読めないメッセージは `cmd-work-order.dlq`) |
-| 送信 | `cmd-work-order-reply`、`cmd-work-order-quarantine`、`dataproduct-process-progress`、`dataproduct-equipment-status`、`dataproduct-warehouse-stock` |
+| 受信 | `request-work-order` (読めないメッセージは `request-work-order.dlq`) |
+| 送信 | `response-work-order`、`request-work-order-quarantine`、`dataproduct-process-progress`、`dataproduct-equipment-status`、`dataproduct-warehouse-stock` |
 
 - スキーマは `src/main/resources/avro/`。アプリは登録しません。先に Apicurio に登録してください。
 - 変換のルールは `src/main/resources/rules/`。`FACTORY_RULES_VERSION` で版を選びます。
