@@ -1,5 +1,6 @@
 package io.quarkusdroneshop.factory;
 
+import org.junit.jupiter.api.AfterEach;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.junit.QuarkusTestProfile;
@@ -231,5 +232,31 @@ public class FactoryTest {
 
     private List<String> steps(String workOrderId) {
         return progress(workOrderId).stream().map(r -> r.get("process") + "_" + r.get("phase")).toList();
+    }
+
+    // ---- データ契約の品質条件 (request.md「データ契約」)。どのテストで出たメッセージも、満たすこと ----
+
+    @AfterEach
+    void publishedDataMeetsTheContract() {
+        relay.flush();
+        for (GenericRecord r : sent(PROGRESS)) {
+            assertPresent(r, "workOrderId");
+            assertTrue(List.of("STARTED", "COMPLETED", "FAILED").contains(r.get("phase").toString()), r.toString());
+        }
+        sent("dataproduct-equipment-status").forEach(r -> assertPresent(r, "equipmentId"));
+        sent("dataproduct-warehouse-stock").forEach(r -> assertPresent(r, "slot"));
+    }
+
+    @Test
+    void everyDataProductIsPublishedForTheContractCheck() {
+        engine.accept(order("WO-1", "WHITE", false));
+        run();
+        for (String topic : List.of(PROGRESS, "dataproduct-equipment-status", "dataproduct-warehouse-stock")) {
+            assertFalse(sent(topic).isEmpty(), topic);
+        }
+    }
+
+    private static void assertPresent(GenericRecord record, String key) {
+        assertTrue(record.get(key) != null && !record.get(key).toString().isBlank(), record.toString());
     }
 }
